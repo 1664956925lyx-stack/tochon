@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Точно 俄语论文检查（免费版）</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--text:#1d1d1b;--muted:#5f5d57;--line:#e4e1d8;--accent:#2b5fd9;--accent-soft:#e8eefc;--bad:#c2362b;--bad-soft:#fbe9e7;--good:#1f7a4a;--good-soft:#e5f4ec;--warn:#9a6400;--warn-soft:#fbf1dc;--on-accent:#fff;}
+@media (prefers-color-scheme: dark){:root{--bg:#151514;--card:#1f1f1d;--text:#ecebe6;--muted:#a6a39b;--line:#34332f;--accent:#7fa2f5;--accent-soft:#1f2a44;--bad:#f08a80;--bad-soft:#3a1f1c;--good:#6fd29c;--good-soft:#173326;--warn:#e8b75c;--warn-soft:#3a2e14;--on-accent:#10131a;}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;line-height:1.6;}
+header,.wrap{max-width:1180px;margin:0 auto;padding:0 16px;}
+header{padding-top:24px;padding-bottom:10px;}
+h1{margin:0 0 4px;font-size:26px;}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;padding-bottom:30px;}
+@media (max-width:820px){.layout{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;}
+button,.filebtn{font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;cursor:pointer;display:inline-block;}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;}
+button:disabled{opacity:.5;cursor:default;}
+textarea{width:100%;min-height:340px;font:inherit;font-size:17px;line-height:1.8;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical;}
+#reader{font-size:17px;line-height:2;white-space:pre-wrap;overflow-wrap:break-word;min-height:340px;max-height:75vh;overflow:auto;}
+.w{cursor:pointer;border-radius:3px;}
+.w:hover{background:var(--accent-soft);}
+.w.sel{background:var(--accent);color:var(--on-accent);}
+mark.iss{background:var(--bad-soft);color:inherit;border-bottom:2px solid var(--bad);border-radius:3px;}
+mark.iss.focus{outline:2px solid var(--bad);}
+.muted{color:var(--muted);}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0;}
+.status{font-size:14px;color:var(--muted);}
+.err{color:var(--bad);font-size:14px;}
+.tabs{display:flex;gap:6px;margin-bottom:12px;}
+.tabs button{flex:1;padding:6px 8px;font-size:14px;}
+.tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600;}
+.issue{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);margin-bottom:4px;}
+.orig{color:var(--bad);text-decoration:line-through;}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;}
+.sugs button{background:var(--good-soft);border-color:var(--good);color:var(--good);font-size:14px;padding:4px 10px;}
+.small{font-size:13px;padding:3px 10px;}
+.lemma{font-size:22px;font-weight:700;margin:0 0 4px;}
+.def{margin:6px 0 10px;}
+.def ol{margin:4px 0;padding-left:20px;}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px;}
+.links a{color:var(--accent);}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted);}
+footer a{color:var(--accent);}
+label.opt{font-size:14px;color:var(--muted);display:inline-flex;gap:6px;align-items:center;}
+</style>
+</head>
+<body>
+<header>
+<h1>Точно · 俄语论文检查（免费版）</h1>
+<p class="muted" style="margin:0;">免费、不需要账户。打开 Word 论文或粘贴俄语文本，检查拼写和语法错误；点任意单词查词典。</p>
+</header>
+
+<div class="wrap">
+<div class="layout">
+<div class="card">
+<div class="toolbar">
+<label class="filebtn">打开 Word 文件<input id="fileIn" type="file" accept=".docx" hidden></label>
+<button id="btnCheck" class="primary">检查全文</button>
+<button id="btnEdit" hidden>返回编辑</button>
+<button id="btnRead">阅读模式（点词）</button>
+<button id="btnSave" hidden>下载修改后的 Word</button>
+<button id="btnCopy">复制文本</button>
+<span id="mainStatus" class="status"></span>
+</div>
+<label class="opt"><input id="optPunct" type="checkbox" checked> 也检查标点（逗号等）</label>
+<textarea id="input" placeholder="把俄语论文粘贴到这里，或点“打开 Word 文件”……">Автор делает анализ проблемы, и компания должна принять меры для уменшения рисков. Эти данные показывает рост.</textarea>
+<div id="reader" hidden></div>
+<p class="hint">提示：免费版能查出拼写、语法（性数格一致等）和标点错误，但查不出“语法没错却不地道”的中式表达。长论文会自动分段检查，速度受免费接口限制，一万多字大约需要几分钟。</p>
+<p id="docInfo" class="hint" hidden></p>
+</div>
+
+<div class="card">
+<div class="tabs">
+<button id="tabWord" class="on">词典</button>
+<button id="tabIss">检查结果</button>
+<button id="tabNote">易错本</button>
+</div>
+<div id="paneWord"><p class="muted">在阅读模式下点击一个单词，这里显示维基词典的释义，以及到其他词典的链接。</p></div>
+<div id="paneIss" hidden><p class="muted">点“检查全文”后，这里列出发现的错误。点绿色按钮可以直接替换。</p></div>
+<div id="paneNote" hidden></div>
+</div>
+</div>
+</div>
+
+<footer>
+语法检查由 <a href="https://languagetool.org">LanguageTool</a> 提供，词典释义来自 <a href="https://en.wiktionary.org">Wiktionary</a>。检查时，文本会发送到 LanguageTool 的服务器处理；查词时，单词会发送到维基词典。打开的 Word 文件只在你自己的浏览器里处理。
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
+  const input = $("input"), reader = $("reader");
+  const WORD = /[А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)*/g;
+  const LT_URL = "https://api.languagetool.org/v2/check";
+  const WIKI = "https://en.wiktionary.org/api/rest_v1/page/definition/";
+
+  let text = input.value;
+  let issues = [];        // {start, len, original, suggestions, type, message, done}
+  let reading = false, checking = false;
+  let docx = null;        // {zip, doc, paras:[[w:t]], name}
+
+  // ---------- storage ----------
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+  let notebook = [];
+  try { notebook = JSON.parse(store.get("tochno-free-nb") || "[]"); } catch (e) {}
+  const saveNb = () => store.set("tochno-free-nb", JSON.stringify(notebook.slice(-300)));
+
+  // ---------- tabs ----------
+  function tab(name) {
+    for (const k of ["Word", "Iss", "Note"]) { $("pane" + k).hidden = k !== name; $("tab" + k).classList.toggle("on", k === name); }
+  }
+  $("tabWord").onclick = () => tab("Word");
+  $("tabIss").onclick = () => tab("Iss");
+  $("tabNote").onclick = () => tab("Note");
+
+  // ---------- reader ----------
+  function appendTokens(parent, seg, base) {
+    let last = 0, m; WORD.lastIndex = 0;
+    while ((m = WORD.exec(seg))) {
+      if (m.index > last) parent.appendChild(document.createTextNode(seg.slice(last, m.index)));
+      const s = el("span", "w", m[0]); s.dataset.i = String(base + m.index); parent.appendChild(s);
+      last = m.index + m[0].length;
+    }
+    if (last < seg.length) parent.appendChild(document.createTextNode(seg.slice(last)));
+  }
+  function render() {
+    clear(reader);
+    const rs = issues.map((it, idx) => ({ it, idx })).filter((x) => !x.it.done).sort((a, b) => a.it.start - b.it.start);
+    let pos = 0;
+    for (const { it, idx } of rs) {
+      if (it.start < pos) continue;
+      if (it.start > pos) appendTokens(reader, text.slice(pos, it.start), pos);
+      const mk = el("mark", "iss"); mk.dataset.idx = String(idx);
+      appendTokens(mk, text.slice(it.start, it.start + it.len), it.start);
+      reader.appendChild(mk);
+      pos = it.start + it.len;
+    }
+    if (pos < text.length) appendTokens(reader, text.slice(pos), pos);
+  }
+  function setReading(on) {
+    reading = on;
+    if (on && !docx) text = input.value;
+    if (on) render(); else input.value = text;
+    input.hidden = on; reader.hidden = !on;
+    $("btnRead").hidden = on;
+    $("btnEdit").hidden = !on || !!docx;
+  }
+  $("btnRead").onclick = () => setReading(true);
+  $("btnEdit").onclick = () => setReading(false);
+  input.addEventListener("input", () => { if (!docx) { text = input.value; issues = []; } });
+
+  // ---------- LanguageTool ----------
+  const sent = []; // [time, bytes]
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function pace(bytes) {
+    for (;;) {
+      const now = Date.now();
+      while (sent.length && now - sent[0][0] > 61000) sent.shift();
+      const used = sent.reduce((s, x) => s + x[1], 0);
+      if (sent.length < 18 && used + bytes <= 70000) { sent.push([now, bytes]); return; }
+      const wait = 61000 - (now - sent[0][0]);
+      $("mainStatus").textContent = "免费接口有速度限制，等待 " + Math.ceil(wait / 1000) + " 秒……";
+      await sleep(Math.min(wait, 5000));
+    }
+  }
+  function chunks() {
+    // split at paragraph boundaries; each chunk <= ~16 KB of UTF-8
+    const out = []; let start = 0, cur = 0;
+    const lines = text.split("\n");
+    let offset = 0, chunkStart = 0, chunkBytes = 0;
+    lines.forEach((line, i) => {
+      const lb = new Blob([line]).size + 1;
+      if (chunkBytes && chunkBytes + lb > 16000) { out.push([chunkStart, offset]); chunkStart = offset; chunkBytes = 0; }
+      chunkBytes += lb;
+      offset += line.length + 1;
+    });
+    if (offset > chunkStart) out.push([chunkStart, Math.min(offset, text.length)]);
+    return out.filter(([a, b]) => /[А-Яа-яЁё]/.test(text.slice(a, b)));
+  }
+  const SKIP_TYPES = ["style", "typographical", "whitespace", "locale-violation", "register"];
+  const SKIP_CATS = ["STYLE", "TYPOGRAPHY", "REDUNDANCY", "WHITESPACE"];
+  function catLabel(m) {
+    const c = (m.rule && m.rule.category && m.rule.category.id) || "";
+    const t = (m.rule && m.rule.issueType) || "";
+    if (t === "misspelling" || c === "TYPOS") return "拼写";
+    if (c === "PUNCTUATION") return "标点";
+    if (c === "CASING") return "大小写";
+    if (c === "GRAMMAR" || t === "grammar") return "语法";
+    return "其他";
+  }
+  async function checkAll() {
+    if (checking) return;
+    if (!docx) text = input.value;
+    if (!/[А-Яа-яЁё]/.test(text)) { $("mainStatus").textContent = "请先粘贴俄语文本或打开 Word 文件。"; return; }
+    checking = true; $("btnCheck").disabled = true;
+    if (!reading) setReading(true);
+    tab("Iss");
+    issues = [];
+    const parts = chunks(), punct = $("optPunct").checked, failed = [];
+    for (let i = 0; i < parts.length; i++) {
+      const [a, b] = parts[i], piece = text.slice(a, b);
+      clear($("paneIss"));
+      $("paneIss").appendChild(el("p", "status", "正在检查第 " + (i + 1) + " / " + parts.length + " 部分……（已发现 " + issues.length + " 处）"));
+      const body = new URLSearchParams({ text: piece, language: "ru-RU", motherTongue: "zh" });
+      await pace(new Blob([body.toString()]).size);
+      $("mainStatus").textContent = "";
+      try {
+        const res = await fetch(LT_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body });
+        if (res.status === 429) { failed.push(i + 1); await sleep(20000); continue; }
+        if (!res.ok) throw new Error("http " + res.status);
+        const data = await res.json();
+        for (const m of data.matches || []) {
+          const type = (m.rule && m.rule.issueType) || "", cat = (m.rule && m.rule.category && m.rule.category.id) || "";
+          if (SKIP_TYPES.includes(type) || SKIP_CATS.includes(cat)) continue;
+          if (!punct && cat === "PUNCTUATION") continue;
+          const start = a + m.offset, len = m.length;
+          const original = text.slice(start, start + len);
+          if (!original || original.includes("\n")) continue;
+          issues.push({
+            start, len, original,
+            suggestions: (m.replacements || []).slice(0, 4).map((r) => r.value).filter((v) => !v.includes("\n")),
+            type: catLabel(m), message: m.message || "",
+          });
+        }
+      } catch (e) { failed.push(i + 1); }
+      render();
+    }
+    renderIssues(failed);
+    checking = false; $("btnCheck").disabled = false;
+  }
+  $("btnCheck").onclick = checkAll;
+
+  function renderIssues(failed) {
+    const p = $("paneIss"); clear(p);
+    const open = issues.filter((it) => !it.done);
+    p.appendChild(el("h2", null, open.length ? "发现 " + open.length + " 处可能的错误" : "没有发现错误"));
+    if (failed && failed.length) p.appendChild(el("p", "err", "第 " + failed.join("、") + " 部分没有检查成功（可能是免费接口繁忙），过一会儿可以再点一次“检查全文”。"));
+    issues.forEach((it, idx) => {
+      if (it.done) return;
+      const box = el("div", "issue"); box.dataset.idx = String(idx);
+      box.appendChild(el("span", "tag", it.type));
+      const o = el("div"); o.appendChild(el("span", "orig", it.original)); box.appendChild(o);
+      if (it.suggestions.length) {
+        const sg = el("div", "sugs");
+        it.suggestions.forEach((s) => { const b = el("button", null, s); b.title = "替换成这个写法"; b.onclick = () => applyFix(idx, s); sg.appendChild(b); });
+        box.appendChild(sg);
+      }
+      if (it.message) box.appendChild(el("div", "muted", it.message));
+      const row = el("div"); row.style.marginTop = "6px";
+      const loc = el("button", "small", "在文中定位"); loc.onclick = () => focusIssue(idx);
+      const ign = el("button", "small", "忽略"); ign.style.marginLeft = "6px"; ign.onclick = () => { it.done = true; render(); renderIssues(); };
+      row.append(loc, ign); box.appendChild(row);
+      p.appendChild(box);
+    });
+  }
+  function focusIssue(idx) {
+    reader.querySelectorAll("mark.iss.focus").forEach((x) => x.classList.remove("focus"));
+    const mk = reader.querySelector('mark.iss[data-idx="' + idx + '"]');
+    if (mk) { mk.classList.add("focus"); mk.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  }
+  function applyFix(idx, rep) {
+    const it = issues[idx];
+    if (text.slice(it.start, it.start + it.len) !== it.original) { it.done = true; render(); renderIssues(); return; }
+    if (docx) {
+      const before = text.slice(0, it.start);
+      const pi = before.split("\n").length - 1, off = it.start - (before.lastIndexOf("\n") + 1);
+      if (!docxSplice(pi, off, it.len, rep)) { it.done = true; render(); renderIssues(); return; }
+    }
+    text = text.slice(0, it.start) + rep + text.slice(it.start + it.len);
+    input.value = text;
+    const delta = rep.length - it.len;
+    issues.forEach((o) => { if (o !== it && o.start > it.start) o.start += delta; });
+    it.done = true;
+    notebook.push({ from: it.original, to: rep, reason: it.message }); saveNb(); renderNotebook();
+    render(); renderIssues();
+  }
+
+  // ---------- dictionary (Wiktionary) ----------
+  const strip = (s) => s.replace(/\u0301/g, "");
+  function htmlText(h) { return new DOMParser().parseFromString("<body>" + (h || "") + "</body>", "text/html").body.textContent.trim(); }
+  function formOf(h) {
+    const d = new DOMParser().parseFromString("<body>" + (h || "") + "</body>", "text/html");
+    const a = d.querySelector(".form-of-definition-link a, .form-of-definition a");
+    return a ? strip(a.textContent.trim()) : "";
+  }
+  async function wiki(word) {
+    for (const w of [word, word.toLowerCase()]) {
+      try {
+        const r = await fetch(WIKI + encodeURIComponent(w) + "?redirect=true", { headers: { Accept: "application/json" } });
+        if (!r.ok) continue;
+        const j = await r.json();
+        if (j.ru && j.ru.length) return { word: w, entries: j.ru };
+      } catch (e) {}
+    }
+    return null;
+  }
+  function linksFor(word) {
+    const box = el("div", "links");
+    const add = (label, href) => { const a = el("a", null, label); a.href = href; a.target = "_blank"; a.rel = "noopener"; box.appendChild(a); };
+    const w = encodeURIComponent(word);
+    add("БКРС 俄汉词典", "https://bkrs.info/slovo.php?ch=" + w);
+    add("俄语维基词典", "https://ru.wiktionary.org/wiki/" + w);
+    add("Яндекс 翻译（俄→中）", "https://translate.yandex.ru/?source_lang=ru&target_lang=zh&text=" + w);
+    return box;
+  }
+  function showEntries(pane, title, entries) {
+    pane.appendChild(el("p", "lemma", title));
+    let lemma = "";
+    for (const e of entries.slice(0, 4)) {
+      const d = el("div", "def");
+      d.appendChild(el("strong", null, e.partOfSpeech || ""));
+      const ol = el("ol");
+      for (const def of (e.definitions || []).slice(0, 6)) {
+        const t = htmlText(def.definition); if (!t) continue;
+        if (!lemma) lemma = formOf(def.definition);
+        const li = el("li", null, t);
+        const ex = (def.parsedExamples || []).slice(0, 1).map((x) => htmlText(x.example)).filter(Boolean);
+        if (ex.length) li.appendChild(el("div", "muted", ex[0]));
+        ol.appendChild(li);
+      }
+      d.appendChild(ol); pane.appendChild(d);
+    }
+    return lemma;
+  }
+  let lookSeq = 0;
+  async function lookup(word) {
+    tab("Word");
+    const pane = $("paneWord"); clear(pane);
+    pane.appendChild(el("p", "lemma", word));
+    const st = el("p", "status", "正在查询维基词典……"); pane.appendChild(st);
+    const my = ++lookSeq;
+    const r = await wiki(word);
+    if (my !== lookSeq) return;
+    clear(pane);
+    if (!r) {
+      pane.appendChild(el("p", "lemma", word));
+      pane.appendChild(el("p", "muted", "维基词典里没有找到这个词形，可以用下面的词典查。"));
+      pane.appendChild(linksFor(word));
+      return;
+    }
+    const lemma = showEntries(pane, r.word, r.entries);
+    if (lemma && lemma.toLowerCase() !== r.word.toLowerCase()) {
+      const r2 = await wiki(lemma);
+      if (my !== lookSeq) return;
+      if (r2) { pane.appendChild(el("hr")); showEntries(pane, "原形：" + r2.word, r2.entries); }
+    }
+    pane.appendChild(el("p", "hint", "释义为英文（来自英文维基词典）。需要中文释义可点下面的 БКРС 俄汉词典。"));
+    pane.appendChild(linksFor(lemma || r.word));
+  }
+  reader.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (!t.classList || !t.classList.contains("w")) return;
+    reader.querySelectorAll(".w.sel").forEach((x) => x.classList.remove("sel"));
+    t.classList.add("sel");
+    lookup(t.textContent);
+  });
+
+  // ---------- notebook ----------
+  function renderNotebook() {
+    const p = $("paneNote"); clear(p);
+    p.appendChild(el("h2", null, "我的易错本"));
+    if (!notebook.length) { p.appendChild(el("p", "muted", "你替换过的写法会记在这里（只保存在这台电脑的浏览器里）。")); return; }
+    const ul = el("ul");
+    notebook.slice().reverse().forEach((n) => {
+      const li = el("li"); li.style.marginBottom = "6px";
+      li.appendChild(el("span", "orig", n.from)); li.appendChild(document.createTextNode(" → "));
+      const b = el("strong", null, n.to); b.style.color = "var(--good)"; li.appendChild(b);
+      if (n.reason) li.appendChild(el("div", "muted", n.reason));
+      ul.appendChild(li);
+    });
+    p.appendChild(ul);
+    const c = el("button", "small", "清空易错本"); c.onclick = () => { notebook = []; saveNb(); renderNotebook(); };
+    p.appendChild(c);
+  }
+  renderNotebook();
+
+  // ---------- Word (.docx) ----------
+  const WNS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  function ownTexts(p) {
+    const out = [], ts = p.getElementsByTagNameNS(WNS, "t");
+    for (const t of ts) {
+      let n = t.parentNode, ok = true;
+      while (n && n !== p) { if (n.localName === "p" || n.localName === "del") { ok = false; break; } n = n.parentNode; }
+      if (ok) out.push(t);
+    }
+    return out;
+  }
+  $("fileIn").addEventListener("change", async function () {
+    const f = this.files && this.files[0]; this.value = "";
+    if (!f) return;
+    $("mainStatus").textContent = "正在读取 " + f.name + " ……";
+    try {
+      if (!window.JSZip) throw new Error("nolib");
+      const zip = await JSZip.loadAsync(f);
+      const xf = zip.file("word/document.xml"); if (!xf) throw new Error("nodoc");
+      const doc = new DOMParser().parseFromString(await xf.async("string"), "application/xml");
+      if (doc.getElementsByTagName("parsererror").length) throw new Error("bad");
+      const body = doc.getElementsByTagNameNS(WNS, "body")[0];
+      const paras = [], lines = [];
+      for (const p of body.getElementsByTagNameNS(WNS, "p")) {
+        const segs = ownTexts(p); paras.push(segs);
+        lines.push(segs.map((t) => t.textContent.replace(/\n/g, " ")).join(""));
+      }
+      docx = { zip, doc, paras, name: f.name };
+      text = lines.join("\n"); input.value = text; input.readOnly = true; issues = [];
+      setReading(true); renderIssues();
+      $("docInfo").hidden = false;
+      $("docInfo").textContent = "已打开：" + f.name + "（约 " + text.length + " 个字符）。请用替换按钮修改，最后点“下载修改后的 Word”。";
+      $("btnSave").hidden = false;
+      $("mainStatus").textContent = "";
+    } catch (e) {
+      $("mainStatus").textContent = (e && e.message === "nolib") ? "Word 读取组件没有加载成功，请刷新页面再试。" : "这个文件打不开，请确认是 .docx 格式（不是 .doc）。";
+    }
+  });
+  function docxSplice(pi, off, len, rep) {
+    const segs = docx && docx.paras[pi]; if (!segs) return false;
+    let pos = 0, placed = false; const end = off + len;
+    for (const t of segs) {
+      const s = t.textContent, a = pos, b = pos + s.length; pos = b;
+      if (b <= off || a >= end) continue;
+      const from = Math.max(off, a) - a, to = Math.min(end, b) - a;
+      t.textContent = s.slice(0, from) + (placed ? "" : rep) + s.slice(to);
+      t.setAttributeNS("http://www.w3.org/XML/1998/namespace", "xml:space", "preserve");
+      placed = true;
+    }
+    return placed;
+  }
+  $("btnSave").onclick = async () => {
+    if (!docx) return;
+    $("mainStatus").textContent = "正在生成文件……";
+    try {
+      docx.zip.file("word/document.xml", new XMLSerializer().serializeToString(docx.doc));
+      const blob = await docx.zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = docx.name.replace(/\.docx$/i, "") + "（已修改）.docx";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      $("mainStatus").textContent = "已下载";
+    } catch (e) { $("mainStatus").textContent = "文件没有生成成功，请再试一次。"; }
+  };
+
+  // ---------- copy ----------
+  $("btnCopy").onclick = () => {
+    const t = docx || reading ? text : input.value;
+    navigator.clipboard.writeText(t).then(
+      () => { $("mainStatus").textContent = "已复制"; setTimeout(() => { $("mainStatus").textContent = ""; }, 1500); },
+      () => { $("mainStatus").textContent = "复制失败，请手动选中复制。"; }
+    );
+  };
+}
+</script>
+</body>
+</html>
